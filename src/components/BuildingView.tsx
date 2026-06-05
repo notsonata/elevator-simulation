@@ -9,6 +9,8 @@ type BuildingViewProps = {
   state: MotionState;
   hallUp: RequestMap;
   hallDown: RequestMap;
+  waitingByFloor: Record<number, number>;
+  ridingCount: number;
   onHallRequest: (type: 'PRESS_HALL_UP' | 'PRESS_HALL_DOWN', floor: number) => void;
 };
 
@@ -18,6 +20,8 @@ export function BuildingView({
   state,
   hallUp,
   hallDown,
+  waitingByFloor,
+  ridingCount,
   onHallRequest
 }: BuildingViewProps) {
   const floors = Array.from({ length: floorCount }, (_, index) => floorCount - index);
@@ -40,7 +44,12 @@ export function BuildingView({
           <div className="shaft__floors">
             {floors.map((floor) => (
               <div className="floor-row" key={floor}>
-                <div className="floor-row__label">Floor {floor}</div>
+                <div className="floor-row__label-group">
+                  <div className="floor-row__label">Floor {floor}</div>
+                  {waitingByFloor[floor] > 0 ? (
+                    <span className="floor-row__npc-badge">{waitingByFloor[floor]} waiting</span>
+                  ) : null}
+                </div>
                 <div className="floor-row__calls">
                   {floor < floorCount ? (
                     <button
@@ -81,6 +90,7 @@ export function BuildingView({
           >
             <span className="shaft__car-label">E</span>
             <span className="shaft__car-floor">{currentFloor}</span>
+            <span className="shaft__car-riders">{ridingCount} riders</span>
           </div>
         </div>
       </div>

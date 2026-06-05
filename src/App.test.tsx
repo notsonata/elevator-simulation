@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import App from './App';
 
 describe('App', () => {
-  it('renders the simulator, accepts requests, and applies floor-count changes immediately', async () => {
+  it('renders the simulator, runs the npc simulation, and applies floor-count changes immediately', async () => {
     const user = userEvent.setup();
 
     render(<App />);
@@ -29,10 +29,21 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Pause simulation' }));
     expect(stepButton).toBeEnabled();
 
+    await user.click(screen.getByRole('button', { name: 'Run NPC simulation' }));
+
+    expect(screen.getByText('NPC riders')).toBeInTheDocument();
+    expect(screen.getByText('NPC 1')).toBeInTheDocument();
+    expect(screen.getByText(/npc simulation started with 5 passengers/i)).toBeInTheDocument();
+    expect(screen.getByText(/npc waiting: 5/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pause simulation' })).toBeInTheDocument();
+
     await user.selectOptions(screen.getByLabelText('Floor count'), '7');
 
     expect(screen.getByText('Floor 7')).toBeInTheDocument();
     expect(screen.getByText(/active floors: 7/i)).toBeInTheDocument();
     expect(screen.getByText(/floor count changed to 7 floors/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Run NPC simulation' })).toHaveTextContent(
+      'Run Simulation'
+    );
   });
 });

@@ -1,6 +1,8 @@
 type ControlBarProps = {
   isPlaying: boolean;
+  hasNpcSimulation: boolean;
   selectedFloorCount: number;
+  onRunSimulation: () => void;
   onPlay: () => void;
   onPause: () => void;
   onStep: () => void;
@@ -10,7 +12,9 @@ type ControlBarProps = {
 
 export function ControlBar({
   isPlaying,
+  hasNpcSimulation,
   selectedFloorCount,
+  onRunSimulation,
   onPlay,
   onPause,
   onStep,
@@ -24,10 +28,19 @@ export function ControlBar({
       </div>
 
       <div className="control-stack">
+        <button
+          aria-label="Run NPC simulation"
+          className="control-button control-button--primary control-button--wide"
+          onClick={onRunSimulation}
+          type="button"
+        >
+          {hasNpcSimulation ? 'Restart Simulation' : 'Run Simulation'}
+        </button>
+
         <div className="control-row">
           <button
             aria-label={isPlaying ? 'Pause simulation' : 'Play simulation'}
-            className="control-button control-button--primary"
+            className="control-button"
             onClick={isPlaying ? onPause : onPlay}
             type="button"
           >
@@ -71,7 +84,9 @@ export function ControlBar({
           </select>
         </div>
 
-        <p className="panel__note">Active floors: {selectedFloorCount}</p>
+        <p className="panel__note">
+          Active floors: {selectedFloorCount}. Autonomous mode keeps 5 NPC riders making trips.
+        </p>
       </div>
     </section>
   );

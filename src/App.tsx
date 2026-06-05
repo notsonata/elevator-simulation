@@ -1,20 +1,26 @@
 import { BuildingView } from './components/BuildingView';
 import { CabinPanel } from './components/CabinPanel';
 import { ControlBar } from './components/ControlBar';
+import { NpcPanel } from './components/NpcPanel';
 import { StatusPanel } from './components/StatusPanel';
+import { countRidingNpcs, countWaitingNpcsByFloor } from './engine/npcs';
 import { useSimulationController } from './hooks/useSimulationController';
 
 function App() {
   const {
     simulation,
+    npcSimulation,
     selectedFloorCount,
     setSelectedFloorCount,
     pressRequest,
+    runSimulation,
     play,
     pause,
     step,
     reset
   } = useSimulationController();
+  const waitingByFloor = countWaitingNpcsByFloor(npcSimulation, simulation.floorCount);
+  const ridingCount = countRidingNpcs(npcSimulation);
 
   return (
     <div className="app-shell">
@@ -29,7 +35,7 @@ function App() {
       </header>
 
       <main className="app-grid">
-        <StatusPanel simulation={simulation} />
+        <StatusPanel npcSimulation={npcSimulation} simulation={simulation} />
 
         <BuildingView
           currentFloor={simulation.currentFloor}
@@ -37,16 +43,20 @@ function App() {
           hallDown={simulation.hallDown}
           hallUp={simulation.hallUp}
           onHallRequest={(type, floor) => pressRequest({ type, floor })}
+          ridingCount={ridingCount}
           state={simulation.state}
+          waitingByFloor={waitingByFloor}
         />
 
         <div className="app-side-column">
           <ControlBar
+            hasNpcSimulation={npcSimulation.active}
             isPlaying={simulation.isPlaying}
             onFloorCountChange={setSelectedFloorCount}
             onPause={pause}
             onPlay={play}
             onReset={reset}
+            onRunSimulation={runSimulation}
             onStep={step}
             selectedFloorCount={selectedFloorCount}
           />
@@ -56,6 +66,8 @@ function App() {
             floorCount={simulation.floorCount}
             onCabinRequest={(floor) => pressRequest({ type: 'PRESS_CABIN', floor })}
           />
+
+          <NpcPanel npcSimulation={npcSimulation} />
         </div>
       </main>
     </div>

@@ -3,6 +3,7 @@ import {
   type RequestMap,
   type SimulationState
 } from '../engine/simulation';
+import { countRidingNpcs, type NpcSimulationState } from '../engine/npcs';
 
 function formatRequestedFloors(requests: RequestMap): string {
   const floors = Object.entries(requests)
@@ -19,10 +20,15 @@ function formatRequestedFloors(requests: RequestMap): string {
 
 type StatusPanelProps = {
   simulation: SimulationState;
+  npcSimulation: NpcSimulationState;
 };
 
-export function StatusPanel({ simulation }: StatusPanelProps) {
+export function StatusPanel({ simulation, npcSimulation }: StatusPanelProps) {
   const nextStop = getNextPlannedFloor(simulation);
+  const waitingCount = npcSimulation.npcs.filter((npc) => npc.phase === 'WAITING').length;
+  const ridingCount = countRidingNpcs(npcSimulation);
+  const decidingCount = npcSimulation.npcs.filter((npc) => npc.phase === 'DECIDING').length;
+  const completedTrips = npcSimulation.npcs.reduce((sum, npc) => sum + npc.tripsCompleted, 0);
 
   return (
     <section className="panel status-panel">
@@ -47,12 +53,23 @@ export function StatusPanel({ simulation }: StatusPanelProps) {
           <span>Next stop</span>
           <strong>{nextStop ?? 'none'}</strong>
         </div>
+        <div className="status-row">
+          <span>Simulation mode</span>
+          <strong>{npcSimulation.active ? 'NPC run' : 'Manual'}</strong>
+        </div>
       </div>
 
       <div className="request-summary">
         <div className="summary-line">Cabin: {formatRequestedFloors(simulation.cabin)}</div>
         <div className="summary-line">Hall up: {formatRequestedFloors(simulation.hallUp)}</div>
         <div className="summary-line">Hall down: {formatRequestedFloors(simulation.hallDown)}</div>
+      </div>
+
+      <div className="request-summary">
+        <div className="summary-line">NPC waiting: {waitingCount}</div>
+        <div className="summary-line">NPC riding: {ridingCount}</div>
+        <div className="summary-line">NPC deciding: {decidingCount}</div>
+        <div className="summary-line">Trips completed: {completedTrips}</div>
       </div>
 
       <div className="decision-block">

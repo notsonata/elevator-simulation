@@ -62,4 +62,32 @@ describe('elevator engine', () => {
     expect(state.direction).toBe('UP');
     expect(state.state).toBe('MOVING_UP');
   });
+
+  it('does not reopen forever for an opposite-direction hall call deferred at the current floor', () => {
+    let state = createInitialSimulation(5);
+
+    state = applyRequest(state, { type: 'PRESS_HALL_UP', floor: 4 });
+    state = applyRequest(state, { type: 'PRESS_HALL_DOWN', floor: 4 });
+    state = applyRequest(state, { type: 'PRESS_HALL_UP', floor: 5 });
+
+    state = advanceSimulation(state);
+    state = advanceSimulation(state);
+    state = advanceSimulation(state);
+
+    expect(state.currentFloor).toBe(4);
+    expect(state.state).toBe('DOOR_OPENING');
+    expect(state.lastDecisionReason).toContain('Stopping at 4');
+
+    state = advanceSimulation(state);
+    state = advanceSimulation(state);
+    state = advanceSimulation(state);
+
+    expect(state.state).toBe('DOOR_CLOSING');
+
+    state = advanceSimulation(state);
+
+    expect(state.state).toBe('MOVING_UP');
+    expect(state.direction).toBe('UP');
+    expect(state.lastDecisionReason).toContain('Continuing up');
+  });
 });

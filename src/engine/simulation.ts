@@ -54,6 +54,13 @@ function appendEventLog(state: SimulationState, message: string): SimulationStat
   };
 }
 
+export function recordSimulationEvent(
+  state: SimulationState,
+  message: string
+): SimulationState {
+  return appendEventLog(state, message);
+}
+
 function setDecision(state: SimulationState, message: string): SimulationState {
   return {
     ...appendEventLog(state, message),
@@ -246,6 +253,18 @@ export function clearServedRequests(
   return nextState;
 }
 
+function hasServiceableCurrentFloorRequest(state: SimulationState): boolean {
+  if (state.direction === 'UP') {
+    return shouldStopUp(state, state.currentFloor);
+  }
+
+  if (state.direction === 'DOWN') {
+    return shouldStopDown(state, state.currentFloor);
+  }
+
+  return hasAnyAt(state, state.currentFloor);
+}
+
 export function getNextPlannedFloor(state: SimulationState): number | null {
   if (hasAnyAt(state)) {
     return state.currentFloor;
@@ -349,7 +368,7 @@ function resolveIdle(state: SimulationState): SimulationState {
 }
 
 function handleDoorClosing(state: SimulationState): SimulationState {
-  if (hasAnyAt(state)) {
+  if (hasServiceableCurrentFloorRequest(state)) {
     return startDoorOpening(state, `Reopening at ${state.currentFloor}: current-floor request`);
   }
 
@@ -513,7 +532,11 @@ export function applyRequest(
   const wasActive = requestMap[event.floor];
   requestMap[event.floor] = true;
 
-  if (event.floor === nextState.currentFloor && nextState.state === 'DOOR_OPEN') {
+  if (
+    event.floor === nextState.currentFloor &&
+    nextState.state === 'DOOR_OPEN' &&
+    hasServiceableCurrentFloorRequest(nextState)
+  ) {
     return setDecision(
       {
         ...nextState,
@@ -523,7 +546,11 @@ export function applyRequest(
     );
   }
 
-  if (event.floor === nextState.currentFloor && nextState.state === 'DOOR_CLOSING') {
+  if (
+    event.floor === nextState.currentFloor &&
+    nextState.state === 'DOOR_CLOSING' &&
+    hasServiceableCurrentFloorRequest(nextState)
+  ) {
     return startDoorOpening(nextState, `Reopening at ${event.floor}: current-floor request`);
   }
 
