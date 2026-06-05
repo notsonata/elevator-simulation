@@ -121,6 +121,18 @@ function planningRequestType(npc: Npc): 'PRESS_HALL_UP' | 'PRESS_HALL_DOWN' {
   return npc.targetFloor! > npc.currentFloor ? 'PRESS_HALL_UP' : 'PRESS_HALL_DOWN';
 }
 
+function hallRequestIsActive(state: SimulationState, npc: Npc): boolean {
+  if (npc.targetFloor === null) {
+    return false;
+  }
+
+  if (npc.targetFloor > npc.currentFloor) {
+    return state.hallUp[npc.currentFloor];
+  }
+
+  return state.hallDown[npc.currentFloor];
+}
+
 function isDoorServingFloor(state: SimulationState): boolean {
   return state.state === 'DOOR_OPEN' || state.state === 'DOOR_OPENING';
 }
@@ -186,6 +198,19 @@ function planNpcTrips(
     );
   }
 
+  for (const npc of nextNpcs) {
+    if (
+      npc.phase === 'WAITING' &&
+      !hallRequestIsActive(nextSimulation, npc) &&
+      nextSimulation.currentFloor !== npc.currentFloor
+    ) {
+      nextSimulation = applyRequest(nextSimulation, {
+        type: planningRequestType(npc),
+        floor: npc.currentFloor
+      });
+    }
+  }
+
   return {
     simulation: nextSimulation,
     npcSimulation: {
@@ -198,7 +223,8 @@ function planNpcTrips(
 
 function processNpcStop(
   simulation: SimulationState,
-  npcSimulation: NpcSimulationState
+  npcSimulation: NpcSimulationState,
+  maxRiders: number
 ): { simulation: SimulationState; npcSimulation: NpcSimulationState } {
   let nextSimulation = simulation;
   let nextSeed = npcSimulation.seed;
@@ -224,13 +250,28 @@ function processNpcStop(
       );
       continue;
     }
+  }
+
+  let occupiedRiders = nextNpcs.filter((npc) => npc.phase === 'RIDING').length;
+
+  for (let index = 0; index < nextNpcs.length; index += 1) {
+    const npc = nextNpcs[index];
 
     if (npc.phase === 'WAITING' && hallRequestWasServed(simulation, npc)) {
+      if (occupiedRiders >= maxRiders) {
+        nextSimulation = recordSimulationEvent(
+          nextSimulation,
+          `NPC ${npc.id} could not board at floor ${simulation.currentFloor}: capacity full (${maxRiders} max)`
+        );
+        continue;
+      }
+
       nextNpcs[index] = {
         ...npc,
         currentFloor: simulation.currentFloor,
         phase: 'RIDING'
       };
+      occupiedRiders += 1;
       nextSimulation = applyRequest(nextSimulation, {
         type: 'PRESS_CABIN',
         floor: npc.targetFloor!
@@ -301,7 +342,8 @@ export function startNpcSimulation(
 
 export function advanceNpcSimulation(
   simulation: SimulationState,
-  npcSimulation: NpcSimulationState
+  npcSimulation: NpcSimulationState,
+  maxRiders = NPC_COUNT
 ): { simulation: SimulationState; npcSimulation: NpcSimulationState } {
   const planned = planNpcTrips(simulation, npcSimulation);
   const advancedSimulation = advanceSimulation(planned.simulation);
@@ -311,7 +353,7 @@ export function advanceNpcSimulation(
   };
 
   if (planned.simulation.state === 'DOOR_OPENING' && advancedSimulation.state === 'DOOR_OPEN') {
-    return processNpcStop(advancedSimulation, syncedNpcSimulation);
+    return processNpcStop(advancedSimulation, syncedNpcSimulation, maxRiders);
   }
 
   return {

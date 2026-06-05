@@ -13,6 +13,8 @@ describe('App', () => {
     expect(screen.getByText('Elevator Logic Simulator')).toBeInTheDocument();
     expect(screen.getByText('Current floor')).toBeInTheDocument();
     expect(screen.getByLabelText('Elevator shaft stage')).toBeInTheDocument();
+    expect(screen.getByLabelText('Capacity limit: 3 riders max')).toBeInTheDocument();
+    expect(screen.getByLabelText('0 occupants inside elevator')).toBeInTheDocument();
     expect(screen.getByLabelText('Event log history')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Floor 3 up request' }));
@@ -28,6 +30,9 @@ describe('App', () => {
 
     await user.click(screen.getByRole('button', { name: 'Pause simulation' }));
     expect(stepButton).toBeEnabled();
+
+    await user.click(screen.getByLabelText('Capacity limit: 3 riders max'));
+    expect(screen.getByText('3 max')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Run NPC simulation' }));
 

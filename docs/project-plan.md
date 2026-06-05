@@ -22,6 +22,7 @@ Users can add hall and cabin requests, watch the elevator respond in real time, 
 - Outside-building teaching view
 - Live playback, pause, step, reset
 - One-click autonomous simulation with 5 NPC riders
+- Optional `3`-rider capacity limit during autonomous runs
 - Status panel and decision log
 
 ## Out of Scope
@@ -48,3 +49,4 @@ Users can add hall and cabin requests, watch the elevator respond in real time, 
 - The UI keeps pending calls visibly active until served.
 - The log explains meaningful controller decisions.
 - NPC riders choose destinations, place hall calls, board when their call is served, and press cabin buttons automatically.
+- When capacity limiting is enabled, at most `3` NPC riders board and any left-behind riders continue waiting for a later pickup.

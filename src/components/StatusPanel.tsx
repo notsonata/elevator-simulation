@@ -21,9 +21,10 @@ function formatRequestedFloors(requests: RequestMap): string {
 type StatusPanelProps = {
   simulation: SimulationState;
   npcSimulation: NpcSimulationState;
+  capacityLimitEnabled: boolean;
 };
 
-export function StatusPanel({ simulation, npcSimulation }: StatusPanelProps) {
+export function StatusPanel({ simulation, npcSimulation, capacityLimitEnabled }: StatusPanelProps) {
   const nextStop = getNextPlannedFloor(simulation);
   const waitingCount = npcSimulation.npcs.filter((npc) => npc.phase === 'WAITING').length;
   const ridingCount = countRidingNpcs(npcSimulation);
@@ -56,6 +57,10 @@ export function StatusPanel({ simulation, npcSimulation }: StatusPanelProps) {
         <div className="status-row">
           <span>Simulation mode</span>
           <strong>{npcSimulation.active ? 'NPC run' : 'Manual'}</strong>
+        </div>
+        <div className="status-row">
+          <span>Capacity</span>
+          <strong>{capacityLimitEnabled ? '3 max' : 'unlimited'}</strong>
         </div>
       </div>
 

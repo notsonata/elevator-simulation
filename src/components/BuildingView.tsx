@@ -2,6 +2,7 @@ import type { MotionState, RequestMap } from '../engine/simulation';
 
 const ROW_HEIGHT = 84;
 const ROW_GAP = 8;
+const MAX_RIDERS = 5;
 
 type BuildingViewProps = {
   floorCount: number;
@@ -90,7 +91,20 @@ export function BuildingView({
           >
             <span className="shaft__car-label">E</span>
             <span className="shaft__car-floor">{currentFloor}</span>
-            <span className="shaft__car-riders">{ridingCount} riders</span>
+            <div
+              aria-label={`${ridingCount} occupants inside elevator`}
+              className="shaft__car-occupants"
+            >
+              {Array.from({ length: MAX_RIDERS }, (_, index) => (
+                <span
+                  aria-hidden="true"
+                  className={
+                    index < ridingCount ? 'shaft__car-dot shaft__car-dot--active' : 'shaft__car-dot'
+                  }
+                  key={index}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>

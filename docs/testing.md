@@ -17,6 +17,7 @@
 - Play, pause, step, and reset behave deterministically
 - Run Simulation spawns 5 NPC riders that place hall calls automatically
 - NPC riders board only when their served stop opens and press cabin destinations automatically
+- Capacity limiting boards at most `3` NPC riders and requeues left-behind hall calls after departure
 
 ## Commands
 

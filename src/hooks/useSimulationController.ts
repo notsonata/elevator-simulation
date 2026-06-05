@@ -15,6 +15,7 @@ import {
 import {
   advanceNpcSimulation,
   createInactiveNpcSimulation,
+  NPC_COUNT,
   startNpcSimulation,
   type NpcSimulationState
 } from '../engine/npcs';
@@ -40,19 +41,25 @@ type ControllerWorld = {
   simulation: SimulationState;
   npcSimulation: NpcSimulationState;
   nextNpcSeed: number;
+  capacityLimitEnabled: boolean;
 };
 
 function createControllerWorld(floorCount: number): ControllerWorld {
   return {
     simulation: createInitialSimulation(floorCount),
     npcSimulation: createInactiveNpcSimulation(),
-    nextNpcSeed: 1
+    nextNpcSeed: 1,
+    capacityLimitEnabled: false
   };
 }
 
 function advanceWorld(world: ControllerWorld): ControllerWorld {
   if (world.npcSimulation.active) {
-    const nextWorld = advanceNpcSimulation(world.simulation, world.npcSimulation);
+    const nextWorld = advanceNpcSimulation(
+      world.simulation,
+      world.npcSimulation,
+      world.capacityLimitEnabled ? 3 : NPC_COUNT
+    );
 
     return {
       ...world,
@@ -69,7 +76,7 @@ function advanceWorld(world: ControllerWorld): ControllerWorld {
 export function useSimulationController(initialFloorCount = 5) {
   const [world, setWorld] = useState<ControllerWorld>(() => createControllerWorld(initialFloorCount));
   const [selectedFloorCount, setSelectedFloorCount] = useState(initialFloorCount);
-  const { simulation, npcSimulation } = world;
+  const { simulation, npcSimulation, capacityLimitEnabled } = world;
 
   const advanceTick = useEffectEvent(() => {
     setWorld((previous) => advanceWorld(previous));
@@ -174,16 +181,26 @@ export function useSimulationController(initialFloorCount = 5) {
           isPlaying: true
         },
         npcSimulation: started.npcSimulation,
-        nextNpcSeed: previous.nextNpcSeed + 1
+        nextNpcSeed: previous.nextNpcSeed + 1,
+        capacityLimitEnabled: previous.capacityLimitEnabled
       };
     });
+  }
+
+  function setCapacityLimitEnabled(nextValue: boolean) {
+    setWorld((previous) => ({
+      ...previous,
+      capacityLimitEnabled: nextValue
+    }));
   }
 
   return {
     simulation,
     npcSimulation,
+    capacityLimitEnabled,
     selectedFloorCount,
     setSelectedFloorCount: changeFloorCount,
+    setCapacityLimitEnabled,
     pressRequest,
     runSimulation,
     play,

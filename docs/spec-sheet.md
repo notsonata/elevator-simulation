@@ -12,6 +12,7 @@ The product is a client-only React web app with a headless simulation engine and
 - Configurable `3-12` floors
 - Default floor count: `5`
 - Fixed NPC rider count: `5`
+- Optional capacity limit toggle with `3` riders maximum when enabled
 - Default starting state: elevator at `Floor 1`, `IDLE`, no pending requests
 - No backend, persistence, or multiplayer state
 
@@ -114,6 +115,7 @@ The doors reopen or stay open only for a current-floor request that is serviceab
 - `Run Simulation` starts an autonomous run with exactly `5` NPC riders
 - Starting a run resets the elevator simulation and seeds a fresh NPC world
 - NPC mode begins autoplay immediately
+- Capacity limiting applies only when the UI toggle is enabled
 
 ### NPC Lifecycle
 
@@ -135,6 +137,14 @@ Each NPC is always in one of these phases:
 
 NPCs do not create a new trip while the elevator is still occupying their current floor. This prevents artificial open/close loops during autonomous runs.
 
+### Capacity Limit
+
+- When the capacity toggle is off, up to all `5` NPC riders may share the elevator
+- When the capacity toggle is on, only `3` NPC riders may ride at once
+- If more riders are waiting than capacity allows, only the first available riders board during that served stop
+- Left-behind riders remain in `WAITING` state
+- Their hall call is restored after the elevator departs so they are not lost from the queue
+
 ## UI Surfaces
 
 ### Building View
@@ -144,7 +154,7 @@ NPCs do not create a new trip while the elevator is still occupying their curren
 - Hall request buttons on each floor
 - Elevator car showing current floor
 - Waiting NPC count badge per floor
-- Rider count inside the cabin
+- Occupant dots inside the cabin
 
 ### Status Panel
 
@@ -153,6 +163,7 @@ NPCs do not create a new trip while the elevator is still occupying their curren
 - Motion state
 - Next stop
 - Simulation mode: manual or NPC run
+- Capacity: unlimited or `3 max`
 - Pending cabin requests
 - Pending hall-up requests
 - Pending hall-down requests
@@ -168,6 +179,7 @@ NPCs do not create a new trip while the elevator is still occupying their curren
 - `Step`
 - `Reset`
 - Floor-count selector
+- Capacity-limit checkbox for `3` riders maximum
 
 ### NPC Panel
 
@@ -189,6 +201,7 @@ The event log should explain meaningful actions such as:
 - direction reversed
 - NPC trip chosen
 - NPC boarded
+- NPC blocked by full capacity
 - NPC exited
 
 The log is a teaching surface, not just a debug trace.
@@ -197,7 +210,7 @@ The log is a teaching surface, not just a debug trace.
 
 - Multiple elevators
 - Realistic building traffic modeling
-- Weight, capacity, or occupancy constraints
+- Weight-based or dynamic occupancy constraints beyond the optional `3`-rider cap
 - Emergency, fire, maintenance, or priority modes
 - Persistence, save/load, or backend sync
 - 3D or first-person elevator presentation
@@ -212,4 +225,5 @@ The simulator is considered correct when:
 - Current-floor reopen behavior does not loop on deferred calls
 - `Run Simulation` produces autonomous rider traffic with 5 NPCs
 - NPCs press hall and cabin requests through the same engine as manual input
+- Optional capacity limiting prevents more than `3` NPC riders from boarding at once and preserves left-behind demand
 - The UI clearly shows why the elevator moved, stopped, skipped, or reversed

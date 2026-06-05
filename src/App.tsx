@@ -10,8 +10,10 @@ function App() {
   const {
     simulation,
     npcSimulation,
+    capacityLimitEnabled,
     selectedFloorCount,
     setSelectedFloorCount,
+    setCapacityLimitEnabled,
     pressRequest,
     runSimulation,
     play,
@@ -35,7 +37,11 @@ function App() {
       </header>
 
       <main className="app-grid">
-        <StatusPanel npcSimulation={npcSimulation} simulation={simulation} />
+        <StatusPanel
+          capacityLimitEnabled={capacityLimitEnabled}
+          npcSimulation={npcSimulation}
+          simulation={simulation}
+        />
 
         <BuildingView
           currentFloor={simulation.currentFloor}
@@ -50,8 +56,10 @@ function App() {
 
         <div className="app-side-column">
           <ControlBar
+            capacityLimitEnabled={capacityLimitEnabled}
             hasNpcSimulation={npcSimulation.active}
             isPlaying={simulation.isPlaying}
+            onCapacityLimitChange={setCapacityLimitEnabled}
             onFloorCountChange={setSelectedFloorCount}
             onPause={pause}
             onPlay={play}

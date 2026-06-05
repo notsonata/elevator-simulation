@@ -76,4 +76,111 @@ describe('npc simulation', () => {
     expect(next.simulation.hallDown[5]).toBe(false);
     expect(next.npcSimulation.npcs[0].phase).toBe('DECIDING');
   });
+
+  it('boards at most three riders when the capacity limit is enabled', () => {
+    const openingState = applyRequest(createInitialSimulation(5), {
+      type: 'PRESS_HALL_UP',
+      floor: 1
+    });
+    const npcSimulation: NpcSimulationState = {
+      active: true,
+      seed: 13,
+      npcs: [
+        {
+          id: 1,
+          currentFloor: 1,
+          targetFloor: 5,
+          phase: 'WAITING',
+          cooldownTicks: 0,
+          tripsCompleted: 0
+        },
+        {
+          id: 2,
+          currentFloor: 1,
+          targetFloor: 5,
+          phase: 'WAITING',
+          cooldownTicks: 0,
+          tripsCompleted: 0
+        },
+        {
+          id: 3,
+          currentFloor: 1,
+          targetFloor: 5,
+          phase: 'WAITING',
+          cooldownTicks: 0,
+          tripsCompleted: 0
+        },
+        {
+          id: 4,
+          currentFloor: 1,
+          targetFloor: 5,
+          phase: 'WAITING',
+          cooldownTicks: 0,
+          tripsCompleted: 0
+        }
+      ]
+    };
+
+    const next = advanceNpcSimulation(openingState, npcSimulation, 3);
+
+    expect(next.npcSimulation.npcs.filter((npc) => npc.phase === 'RIDING')).toHaveLength(3);
+    expect(next.npcSimulation.npcs.filter((npc) => npc.phase === 'WAITING')).toHaveLength(1);
+    expect(next.simulation.eventLog.some((entry) => entry.includes('capacity full'))).toBe(true);
+  });
+
+  it('requeues a left-behind hall call after a full elevator departs', () => {
+    let state = applyRequest(createInitialSimulation(5), {
+      type: 'PRESS_HALL_UP',
+      floor: 1
+    });
+    let npcSimulation: NpcSimulationState = {
+      active: true,
+      seed: 17,
+      npcs: [
+        {
+          id: 1,
+          currentFloor: 1,
+          targetFloor: 5,
+          phase: 'WAITING',
+          cooldownTicks: 0,
+          tripsCompleted: 0
+        },
+        {
+          id: 2,
+          currentFloor: 1,
+          targetFloor: 5,
+          phase: 'WAITING',
+          cooldownTicks: 0,
+          tripsCompleted: 0
+        },
+        {
+          id: 3,
+          currentFloor: 1,
+          targetFloor: 5,
+          phase: 'WAITING',
+          cooldownTicks: 0,
+          tripsCompleted: 0
+        },
+        {
+          id: 4,
+          currentFloor: 1,
+          targetFloor: 5,
+          phase: 'WAITING',
+          cooldownTicks: 0,
+          tripsCompleted: 0
+        }
+      ]
+    };
+
+    ({ simulation: state, npcSimulation } = advanceNpcSimulation(state, npcSimulation, 3));
+    ({ simulation: state, npcSimulation } = advanceNpcSimulation(state, npcSimulation, 3));
+    ({ simulation: state, npcSimulation } = advanceNpcSimulation(state, npcSimulation, 3));
+    ({ simulation: state, npcSimulation } = advanceNpcSimulation(state, npcSimulation, 3));
+    ({ simulation: state, npcSimulation } = advanceNpcSimulation(state, npcSimulation, 3));
+    ({ simulation: state, npcSimulation } = advanceNpcSimulation(state, npcSimulation, 3));
+
+    expect(state.currentFloor).toBeGreaterThan(1);
+    expect(state.hallUp[1]).toBe(true);
+    expect(npcSimulation.npcs.filter((npc) => npc.phase === 'WAITING')).toHaveLength(1);
+  });
 });

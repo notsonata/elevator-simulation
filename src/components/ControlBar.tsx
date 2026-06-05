@@ -1,8 +1,10 @@
 type ControlBarProps = {
   isPlaying: boolean;
   hasNpcSimulation: boolean;
+  capacityLimitEnabled: boolean;
   selectedFloorCount: number;
   onRunSimulation: () => void;
+  onCapacityLimitChange: (enabled: boolean) => void;
   onPlay: () => void;
   onPause: () => void;
   onStep: () => void;
@@ -13,8 +15,10 @@ type ControlBarProps = {
 export function ControlBar({
   isPlaying,
   hasNpcSimulation,
+  capacityLimitEnabled,
   selectedFloorCount,
   onRunSimulation,
+  onCapacityLimitChange,
   onPlay,
   onPause,
   onStep,
@@ -83,6 +87,16 @@ export function ControlBar({
             ))}
           </select>
         </div>
+
+        <label className="capacity-toggle" htmlFor="capacity-limit">
+          <input
+            checked={capacityLimitEnabled}
+            id="capacity-limit"
+            onChange={(event) => onCapacityLimitChange(event.target.checked)}
+            type="checkbox"
+          />
+          <span>Capacity limit: 3 riders max</span>
+        </label>
 
         <p className="panel__note">
           Active floors: {selectedFloorCount}. Autonomous mode keeps 5 NPC riders making trips.
